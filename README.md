@@ -537,6 +537,9 @@ The full `praisonai` package, with the CLI and integrations. Add the `[dashboard
 
 ## Docs, community and licence
 
+- **Working on the framework:** [Architecture](ARCHITECTURE.md) · [API reference](api.md)
+- **Reporting vulnerabilities:** [Private reporting process](SECURITY.md)
+
 - **Documentation:** [praison.ai/docs](https://praison.ai/docs)
 - **Questions and bugs:** [Discussions](https://github.com/MervinPraison/PraisonAI/discussions) · [Issues](https://github.com/MervinPraison/PraisonAI/issues)
 - **Contributing:** [Contributing guide](https://github.com/MervinPraison/PraisonAI/blob/main/CONTRIBUTING.md)
