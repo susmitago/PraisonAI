@@ -20,6 +20,7 @@ from __future__ import annotations
 
 from praisonaiagents._logging import get_logger
 import os
+import re
 from typing import Optional, Union, List
 
 logger = get_logger(__name__)
@@ -27,11 +28,16 @@ logger = get_logger(__name__)
 # Lazy-loaded AgentMail client (module-level singleton)
 _client = None
 
+# An address up to the next comma. A comma inside quotes is part of a name; a
+# quote that is never closed is an ordinary character.
+_ADDRESS_RE = re.compile(r'(?:"(?:\\.|[^"\\])*"|[^,])+')
+
 def _parse_email_list(emails: Union[str, List[str]]) -> List[str]:
     """Parse email addresses from string or list format.
     
     Args:
-        emails: Email address(es) as string (comma-separated) or list
+        emails: Email address(es) as string (comma-separated) or list. A name
+            with a comma is quoted: '"Doe, Jane" <jane@example.com>'
         
     Returns:
         List of individual email addresses
@@ -39,7 +45,7 @@ def _parse_email_list(emails: Union[str, List[str]]) -> List[str]:
     if not emails:
         return []
     if isinstance(emails, str):
-        return [email.strip() for email in emails.split(',') if email.strip()]
+        return [email.strip() for email in _ADDRESS_RE.findall(emails) if email.strip()]
     return [email.strip() for email in emails if email and email.strip()]
 parse_email_list = _parse_email_list  # public name for other PraisonAI packages (G-22); the private name stays
 

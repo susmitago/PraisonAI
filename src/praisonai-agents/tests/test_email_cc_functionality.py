@@ -45,6 +45,23 @@ class TestEmailParsing:
         result = _parse_email_list("  test1@example.com  ,  test2@example.com  ")
         assert result == ["test1@example.com", "test2@example.com"]
 
+    @pytest.mark.parametrize("emails, expected", [
+        # A comma inside a quoted name does not separate addresses
+        ('"Doe, Jane" <jane@example.com>', ['"Doe, Jane" <jane@example.com>']),
+        ('"Doe, Jane" <jane@example.com>, bob@example.com',
+         ['"Doe, Jane" <jane@example.com>', "bob@example.com"]),
+        # An escaped quote does not end the name
+        ('"Doe \\"JD\\", Jane" <jane@example.com>, bob@example.com',
+         ['"Doe \\"JD\\", Jane" <jane@example.com>', "bob@example.com"]),
+        # A quote that is never closed does not swallow the next address
+        ('"Jane <jane@example.com>, bob@example.com',
+         ['"Jane <jane@example.com>', "bob@example.com"]),
+        ("a@example.com,, b@example.com,", ["a@example.com", "b@example.com"]),
+    ])
+    def test_parse_quoted_names(self, emails, expected):
+        """Test that only commas outside quotes separate addresses."""
+        assert _parse_email_list(emails) == expected
+
 
 class TestFunctionSignatures:
     """Test that all email functions have CC/BCC parameters."""
